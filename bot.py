@@ -331,7 +331,7 @@ def home():
 
 
 @app.route("/api/book", methods=["POST"])
-async def api_book():
+def api_book():
 
     cleanup_old()
 
@@ -376,9 +376,18 @@ async def api_book():
         f"💬 {comment}"
     )
 
-    for admin_id in ADMIN_IDS:
-        try:
-            await bot.send_message(admin_id, notify_text)
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+
+for admin_id in ADMIN_IDS:
+    try:
+        loop.run_until_complete(
+            bot.send_message(admin_id, notify_text)
+        )
+    except Exception as e:
+        print(e)
+
+loop.close()
         except Exception as e:
             print(e)
 
